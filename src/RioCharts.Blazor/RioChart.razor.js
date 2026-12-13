@@ -1849,10 +1849,10 @@ export function paint(container, scene) {
 }
 
 // ChartAnimation.Entry on the canvas layer: the series are revealed from left to right once, like the
-// SVG series' rio-enter-reveal. Not with reduced motion.
+// SVG series' rio-enter-reveal. Not with reduced motion, unless RespectReducedMotion is false (rio-motion).
 function startCanvasEntry(state) {
     if (!state.container.classList.contains('rio-entry')
-        || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        || (!state.container.classList.contains('rio-motion') && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
         return;
     }
 

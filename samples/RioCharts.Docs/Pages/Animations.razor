@@ -74,13 +74,15 @@
 <Heading Id="reduced-motion" Title="Reduced motion" />
 <p>
     When the user asks for reduced motion (<code>prefers-reduced-motion</code>), <code>Entry</code> becomes a fade and
-    <code>Fade</code> nothing. There is no setting to override it: it is there for people who get dizzy or distracted
-    by movement.
+    <code>Fade</code> nothing. The setting is there for people who get dizzy or distracted by movement.
 </p>
 <p>
     Windows reports reduced motion when <strong>Animation effects</strong> is off (Settings, Accessibility, Visual
-    effects), which is common in remote desktop and Citrix sessions and on machines tuned for speed. If entry animations
-    don't play, check that setting first.
+    effects), which is common in remote desktop, Citrix and other virtual desktop sessions and on machines where a group
+    policy turns it off. If entry animations don't play, check that setting first. In an internal app where the setting
+    is imposed rather than chosen, and users can't change it, <code>RespectReducedMotion="false"</code> makes the charts
+    move as <code>Animation</code> says. Set it for the whole app with <code>AddRioCharts</code>; on a public site, leave
+    it on.
 </p>
 
 <Heading Id="length" Title="Length" />
@@ -112,6 +114,9 @@
     private const string SettingsCode = """
         @* Entry animations on every chart (Program.cs) *@
         builder.Services.AddRioCharts(new RioChartDefaults { Animation = ChartAnimation.Entry });
+
+        @* An internal app whose users get reduced motion from remote desktop or a group policy (Program.cs) *@
+        builder.Services.AddRioCharts(new RioChartDefaults { Animation = ChartAnimation.Entry, RespectReducedMotion = false });
 
         @* No motion at all on one chart *@
         <RioChart TItem="Sales" Animation="ChartAnimation.None">…</RioChart>

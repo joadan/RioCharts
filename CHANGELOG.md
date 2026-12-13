@@ -3,6 +3,15 @@
 All notable changes are listed here. From 1.0, updates within 1.x never break code that uses
 the public API or saved chart definitions; breaking changes from earlier previews are called out under **Breaking**.
 
+## Unreleased
+
+### Added
+
+- `RespectReducedMotion` on `RioChart` and `RioChartDefaults` (default true). False makes a chart move as `Animation`
+  says even when the browser asks for reduced motion. Windows asks for it when animation effects are off, which remote
+  desktop, Citrix and other virtual desktop sessions and many group policies do, and users there often can't change
+  it. Meant for internal apps; leave it on for a public site.
+
 ## 1.0.181 (2026-12-10)
 
 ### Fixed
