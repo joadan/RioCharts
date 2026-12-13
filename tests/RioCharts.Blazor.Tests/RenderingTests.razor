@@ -184,6 +184,24 @@
     }
 
     [Fact]
+    public void RespectReducedMotion_false_marks_the_container_so_the_reduced_motion_rules_skip_it()
+    {
+        var respecting = Render<RioChart<Reading>>(@<RioChart TItem="Reading">
+            <LineSeries Items="London" Name="Line" XValue="r => r.Time" YValue="r => r.Value" />
+        </RioChart>);
+        var ignoring = Render<RioChart<Reading>>(@<RioChart TItem="Reading" RespectReducedMotion="false">
+            <LineSeries Items="London" Name="Line" XValue="r => r.Time" YValue="r => r.Value" />
+        </RioChart>);
+        var fromDefaults = Render<RioChart<Reading>>(@<RioChart TItem="Reading" Defaults="@(new RioChartDefaults { RespectReducedMotion = false })">
+            <LineSeries Items="London" Name="Line" XValue="r => r.Time" YValue="r => r.Value" />
+        </RioChart>);
+
+        Assert.DoesNotContain("rio-motion", respecting.Find("div.rio-chart").ClassList);
+        Assert.Contains("rio-motion", ignoring.Find("div.rio-chart").ClassList);
+        Assert.Contains("rio-motion", fromDefaults.Find("div.rio-chart").ClassList);
+    }
+
+    [Fact]
     public void Without_Entry_the_series_carry_no_entry_classes()
     {
         var cut = Render<RioChart<Reading>>(@<RioChart TItem="Reading">

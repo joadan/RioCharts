@@ -1,1 +1,5 @@
 #nullable enable
+RioCharts.Blazor.RioChart<TItem>.RespectReducedMotion.get -> bool
+RioCharts.Blazor.RioChart<TItem>.RespectReducedMotion.set -> void
+RioCharts.Blazor.RioChartDefaults.RespectReducedMotion.get -> bool?
+RioCharts.Blazor.RioChartDefaults.RespectReducedMotion.init -> void

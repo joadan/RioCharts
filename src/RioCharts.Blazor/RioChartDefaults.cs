@@ -43,6 +43,12 @@ public sealed record RioChartDefaults
     /// <summary>How much every chart moves, e.g. <c>ChartAnimation.None</c>. Null: <see cref="ChartAnimation.Fade"/>.</summary>
     public ChartAnimation? Animation { get; init; }
 
+    /// <summary>
+    /// Whether every chart follows the browser's reduced-motion setting. Null: true. False suits an internal app whose
+    /// users get the setting from Remote Desktop, a virtual desktop or a group policy rather than by choice.
+    /// </summary>
+    public bool? RespectReducedMotion { get; init; }
+
     /// <summary>Keyboard navigation of points. Null: on for charts that are not compact.</summary>
     public bool? KeyboardNavigation { get; init; }
 
@@ -71,7 +77,10 @@ public enum ChartTheme
     Dark,
 }
 
-/// <summary>How much a chart moves. Nothing moves when the user asks for reduced motion, whatever the setting.</summary>
+/// <summary>
+/// How much a chart moves. With reduced motion, nothing moves but the <see cref="Entry"/> fade, unless
+/// <c>RespectReducedMotion</c> is false.
+/// </summary>
 public enum ChartAnimation
 {
     /// <summary>Nothing moves: no fades, no transitions.</summary>

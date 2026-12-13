@@ -1536,8 +1536,12 @@ dealbreaker. How it is done and why:
   play the animation twice. While prerendering (`AssignedRenderMode` set, not interactive yet) an `Entry`
   chart stands still (`rio-still`); the interactive render moves in. Static SSR (no render mode) animates.
 - **Reduced motion:** `Entry` becomes the series fade (the media query brings back `rio-enter` on
-  `.rio-entry .rio-series`); `Fade` stays motionless, as before. No override: Windows reports reduced motion
-  when "Animation effects" is off (common under RDP and Citrix), so the docs say so instead.
+  `.rio-entry .rio-series`); `Fade` stays motionless, as before. Design.md says motion is off with reduced
+  motion; the code adds an opt-out, `RespectReducedMotion` (default true, also in `RioChartDefaults`). Windows
+  reports reduced motion when "Animation effects" is off, which RDP, Citrix and other virtual desktops and many
+  group policies do, so in corporate environments users often can't get motion back. False puts `rio-motion` on
+  the container: the reduced-motion media query only matches `.rio-chart:not(.rio-motion)`, and
+  `startCanvasEntry` skips its `matchMedia` check. `ChartAnimation.None` still turns everything off.
 - **No update animations.** Changed data, zoom, pan and streaming render the new state at once.
   A tween would show values that are not in the data, and interaction would lag. It would also
   have to run frame by frame in the JS module (a Blazor Server round trip per frame is too slow),
@@ -1550,7 +1554,7 @@ dealbreaker. How it is done and why:
   grow, lines draw on) or update animations can be added later as new values without breaking
   anything; they would be opt-in, `Fade` stays the default.
 - **Off switch:** `Animation="ChartAnimation.None"` puts `rio-still` on the container, and `prefers-reduced-motion`
-  does the same: every animation and transition inside the chart is turned off
+  does the same (unless `RespectReducedMotion` is false): every animation and transition inside the chart is turned off
   (`!important`, so later rules cannot bring one back). Animation is a component parameter,
   not part of `ChartDefinition`: exports are static anyway.
 

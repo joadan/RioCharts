@@ -265,11 +265,22 @@ public partial class RioChart<TItem> : IChartContext
     /// dimmed series fade. <see cref="ChartAnimation.Entry"/>: a series moves in when it appears (bars grow, lines and
     /// areas are drawn from left to right, pies turn in).
     /// <see cref="ChartAnimation.None"/>: nothing moves. Charts don't animate data changes, zoom or streaming. When
-    /// the user asks for reduced motion, <c>Entry</c> becomes a fade and <c>Fade</c> nothing. The CSS variables
+    /// the user asks for reduced motion, <c>Entry</c> becomes a fade and <c>Fade</c> nothing (see
+    /// <see cref="RespectReducedMotion"/>). The CSS variables
     /// <c>--rio-enter-duration</c> (the fade, default <c>0.35s</c>) and <c>--rio-animation-duration</c> (entry, default
     /// <c>0.7s</c>) change their length; <c>0s</c> turns them off.
     /// </summary>
     [Parameter] public ChartAnimation Animation { get; set; } = ChartAnimation.Fade;
+
+    /// <summary>
+    /// Whether the chart follows the browser's reduced-motion setting (<c>prefers-reduced-motion</c>). True (default):
+    /// with reduced motion, <c>Entry</c> becomes a fade and <c>Fade</c> nothing. False: the chart moves as
+    /// <see cref="Animation"/> says, whatever the setting. Set it to false only where the setting is imposed rather than
+    /// chosen: Windows turns it on in Remote Desktop, Citrix and other virtual desktop sessions and when a group policy
+    /// turns off animation effects, and users there often can't change it. Set it for the whole app with
+    /// <c>AddRioCharts</c>; on a public site, leave it on.
+    /// </summary>
+    [Parameter] public bool RespectReducedMotion { get; set; } = true;
 
     /// <summary>Extra CSS class on the container.</summary>
     [Parameter] public string? Class { get; set; }
@@ -297,6 +308,7 @@ public partial class RioChart<TItem> : IChartContext
         }
         + (Animation == ChartAnimation.None || (Animation == ChartAnimation.Entry && !EntryMotion) ? " rio-still" : "")
         + (EntryMotion ? " rio-entry" : "")
+        + (RespectReducedMotion ? "" : " rio-motion")
         + (Class is null ? "" : " " + Class);
 
     /// <summary>The latest layout: scene, scales, hit-test index and warnings.</summary>
@@ -563,6 +575,11 @@ public partial class RioChart<TItem> : IChartContext
         if (Unset<ChartAnimation>(nameof(Animation)))
         {
             Animation = p?.Animation ?? d?.Animation ?? r?.Animation ?? ChartAnimation.Fade;
+        }
+
+        if (Unset<bool>(nameof(RespectReducedMotion)))
+        {
+            RespectReducedMotion = p?.RespectReducedMotion ?? d?.RespectReducedMotion ?? r?.RespectReducedMotion ?? true;
         }
 
         if (Unset<bool?>(nameof(KeyboardNavigation)))
