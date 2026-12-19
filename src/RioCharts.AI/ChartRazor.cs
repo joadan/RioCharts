@@ -402,6 +402,8 @@ public static class ChartRazor
                 sb.Append($" DataLabels=\"{(labels ? "true" : "false")}\"");
             }
 
+            Optional(sb, "DataLabelFormat", s.DataLabelFormat);
+
             if (s.Highlight != PointHighlight.None && s.Type is SeriesType.Line or SeriesType.Area)
             {
                 // Flags: "Last, Max" becomes PointHighlight.Last | PointHighlight.Max.

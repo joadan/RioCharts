@@ -377,6 +377,17 @@ public sealed record SeriesOptions
     [Description("Show values on the chart. Null uses the default: on for pie, donut and radial bar, off otherwise.")]
     public bool? DataLabels { get; init; }
 
+    /// <summary>
+    /// The text of each data label, with placeholders the chart fills in: <c>{value}</c> (the value, with <see cref="Format"/>),
+    /// <c>{name}</c> (the point's x: category, stage, slice, cell or date), <c>{series}</c>, and where the chart type has them
+    /// <c>{share}</c> (pie, donut, treemap: share of the whole), <c>{ofPrevious}</c> and <c>{ofFirst}</c> (funnel), <c>{target}</c>
+    /// (bullet). E.g. "{value} users ({ofFirst})" or "{name}: {share}". <c>{{</c> and <c>}}</c> write a brace; an empty result
+    /// hides that label. Range bars: <c>{value}</c> is the bar's length and <c>{name}</c> its row; treemaps: the text replaces the
+    /// value under each cell's name. Null: the chart type's own text. Labels still show only where <see cref="DataLabels"/> shows them.
+    /// </summary>
+    [Description("The text of each data label, with placeholders: {value} (with format), {name} (the point's x: category, stage, slice, cell or date), {series}, and where the chart type has them {share} (pie, donut, treemap), {ofPrevious} and {ofFirst} (funnel), {target} (bullet). E.g. \"{value} users ({ofFirst})\". An empty result hides the label. Range bars: {value} is the length, {name} the row. Null: the chart type's own text.")]
+    public string? DataLabelFormat { get; init; }
+
     /// <summary>Range area: the field with the low value of each point (y is the high value). Box plot with precomputed boxes: the lower whisker end.</summary>
     [Description("Range area: the field with the low value of each point (y is the high value). Box plot with precomputed boxes: the lower whisker end.")]
     public string? Low { get; init; }

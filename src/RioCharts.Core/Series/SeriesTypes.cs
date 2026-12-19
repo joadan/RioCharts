@@ -51,7 +51,8 @@ internal interface ISeriesType
 /// <summary>Where a data label goes: the value, its point, and for bars the bar's extent.</summary>
 /// <param name="Y0">Pixel y of the bar's base (NaN for points).</param>
 /// <param name="Width">Bar width (0 for points).</param>
-internal readonly record struct LabelAnchor(double Value, double X, double Y, double Y0, double Width, bool Stacked);
+/// <param name="Index">The point's index in the series data.</param>
+internal readonly record struct LabelAnchor(double Value, double X, double Y, double Y0, double Width, bool Stacked, int Index);
 
 /// <summary>
 /// The x pixel of each data point. Numbers and times are mapped when asked for, so a large series
@@ -489,7 +490,7 @@ internal sealed class LineSeriesType : ISeriesType
         {
             if (double.IsFinite(xs[i]) && double.IsFinite(ys[i]) && c.InPlotX(xs[i]))
             {
-                c.Labels.Add(new LabelAnchor(c.Data.Y[indices[i]], xs[i], ys[i], double.NaN, 0, c.Stacked));
+                c.Labels.Add(new LabelAnchor(c.Data.Y[indices[i]], xs[i], ys[i], double.NaN, 0, c.Stacked, indices[i]));
             }
         }
     }
@@ -888,12 +889,12 @@ internal sealed class DumbbellSeriesType : ISeriesType
             {
                 if (double.IsFinite(from))
                 {
-                    c.Labels.Add(new LabelAnchor(from, x, y0, double.NaN, 0, false));
+                    c.Labels.Add(new LabelAnchor(from, x, y0, double.NaN, 0, false, i));
                 }
 
                 if (double.IsFinite(to))
                 {
-                    c.Labels.Add(new LabelAnchor(to, x, y1, double.NaN, 0, false));
+                    c.Labels.Add(new LabelAnchor(to, x, y1, double.NaN, 0, false, i));
                 }
             }
         }
@@ -1321,7 +1322,7 @@ internal sealed class BarSeriesType : ISeriesType
             hs.Add(c.Data.ToSourceIndex(i));
             if (c.Spec.DataLabels == true)
             {
-                c.Labels.Add(new LabelAnchor(value, left + width / 2, y, y0, width, c.Stacked));
+                c.Labels.Add(new LabelAnchor(value, left + width / 2, y, y0, width, c.Stacked, i));
             }
         }
 
@@ -1403,7 +1404,7 @@ internal sealed class HistogramSeriesType : ISeriesType
             hs.Add(c.Data.ToSourceIndex(i));
             if (c.Spec.DataLabels == true && value != 0)
             {
-                c.Labels.Add(new LabelAnchor(value, center, y, c.ZeroY, width, false));
+                c.Labels.Add(new LabelAnchor(value, center, y, c.ZeroY, width, false, i));
             }
         }
 
@@ -1524,7 +1525,7 @@ internal sealed class WaterfallSeriesType : ISeriesType
             {
                 // A change shows itself (above a rise, below a fall); a total its value.
                 c.Labels.Add(new LabelAnchor(total ? top : c.Data.Y[i], left + width / 2, total ? y : c.Data.Y[i] >= 0 ? Math.Min(y, y0) : Math.Max(y, y0),
-                    total ? y0 : c.Data.Y[i] >= 0 ? Math.Max(y, y0) : Math.Min(y, y0), width, false));
+                    total ? y0 : c.Data.Y[i] >= 0 ? Math.Max(y, y0) : Math.Min(y, y0), width, false, i));
             }
         }
 

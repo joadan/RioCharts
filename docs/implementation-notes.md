@@ -1700,3 +1700,27 @@ and a definition can name the kind of font for server-side export:
   `DashArray`. A plain line (no color, dashed, 1.25 px) keeps the shared `annotation-line` style.
 - `AnnotationStyles` makes the line, band and label styles for every layout. Horizontal bars and range bars used the
   shared styles before and ignored `Color`; they now use it too.
+
+## Data label text (`DataLabelFormat`)
+
+Not in Design.md; planned in `docs/data-label-text.md` (Part 1 there; Part 2, a function per item,
+is not built yet).
+
+- **Option:** `SeriesOptions.DataLabelFormat` (`dataLabelFormat` in JSON, `DataLabelFormat` on
+  every series component, written by `ChartRazor`). A text with placeholders: `{value}`, `{name}`,
+  `{series}` everywhere; `{share}` on pie, donut (share of the total, with `PercentFormat`) and
+  treemap (share of the whole); `{ofPrevious}`, `{ofFirst}` on funnels; `{target}` on bullets.
+  Range bars: `{value}` is the bar's length (the built-in label), `{name}` its row. Treemaps: the
+  text replaces the value under each cell's name; the name line stays.
+- **Filling:** `LabelTemplate.Fill` (Core, `Formatting/`) scans the template once per label:
+  names ignore case and surrounding spaces, `{{`/`}}` write a brace, an unmatched brace is kept.
+  A placeholder the chart type has no value for is kept as written, with one warning per series
+  (English, it is for developers). The result is trimmed; empty means no label for that point.
+  `ChartLayout.LabelText` is the one helper every layout calls where it used to build its text, so
+  placement (inside, beside, left out) measures the custom text. Without a template every layout
+  takes the built-in text unchanged (no snapshot changed).
+- **Not covered:** the gauge's value (the chart's, not a point's), tooltips (`TooltipValue`), the
+  screen reader description (stays the built-in "name value" form so it reads the same on every
+  chart), axis labels. `{share}` of a stack on stacked bars: later.
+- **Tests:** `DataLabelFormatTests` runs every snapshot reference chart whose labels show and checks
+  the template reaches them, so a new chart type with labels fails until it calls `LabelText`.

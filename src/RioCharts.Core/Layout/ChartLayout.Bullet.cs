@@ -207,13 +207,16 @@ internal static partial class ChartLayout
                 }
 
                 var valueText = Format(v);
-                if (s.DataLabels == true && !compact)
+                var labelText = s.DataLabels == true && !compact
+                    ? LabelText(s, valueText, new LabelValues(valueText, Name: label, Target: double.IsFinite(target) ? Format(target) : ""), warnings)
+                    : "";
+                if (labelText.Length > 0)
                 {
-                    var w = measure.Measure(valueText, small);
+                    var w = measure.Measure(labelText, small);
                     var after = Math.Max(x0, x1) + 4;
                     if (after + w <= plot.Right - 2)
                     {
-                        labelNodes.Add(new TextNode(valueText, new PointF((float)after, (float)cy), new TextStyle("data-label"), Anchor.Start) { Class = "rio-data-label" });
+                        labelNodes.Add(new TextNode(labelText, new PointF((float)after, (float)cy), new TextStyle("data-label"), Anchor.Start) { Class = "rio-data-label" });
                     }
                 }
 

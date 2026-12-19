@@ -11,6 +11,12 @@ the public API or saved chart definitions; breaking changes from earlier preview
   says even when the browser asks for reduced motion. Windows asks for it when animation effects are off, which remote
   desktop, Citrix and other virtual desktop sessions and many group policies do, and users there often can't change
   it. Meant for internal apps; leave it on for a public site.
+- `DataLabelFormat` on every series (`dataLabelFormat` in JSON definitions): your own data label text, with
+  placeholders the chart fills in: `{value}` (with `Format`), `{name}` (category, stage, slice, cell or date), `{series}`,
+  and where the chart type has them `{share}` (pie, donut, treemap), `{ofPrevious}` and `{ofFirst}` (funnel) and
+  `{target}` (bullet). For example `"{value} ({ofFirst})"` shows a funnel stage's share of the first stage instead of the
+  one before, and `"{name}: {share}"` names pie slices. `{{` and `}}` write a brace, an empty text hides a label, and a
+  placeholder the chart type doesn't have is written as is, with a warning. Without it, labels are as before.
 
 ### Changed
 

@@ -1,1 +1,3 @@
 #nullable enable
+RioCharts.Core.SeriesOptions.DataLabelFormat.get -> string?
+RioCharts.Core.SeriesOptions.DataLabelFormat.init -> void

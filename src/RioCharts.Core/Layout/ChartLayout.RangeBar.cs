@@ -338,8 +338,9 @@ internal static partial class ChartLayout
 
                 if (r.Spec.DataLabels == true && !compact)
                 {
-                    var text = Length(r, start, end);
-                    if (measure.Measure(text, font - 1) + 8 <= w && barHeight >= font)
+                    var duration = Length(r, start, end);
+                    var text = LabelText(r.Spec, duration, new LabelValues(duration, Name: RowOf(r, i)), warnings);
+                    if (text.Length > 0 && measure.Measure(text, font - 1) + 8 <= w && barHeight >= font)
                     {
                         labelNodes.Add(new TextNode(text, new PointF((float)(x0 + 4), (float)cy), new TextStyle("data-label-inverse"), Anchor.Start)
                         {
