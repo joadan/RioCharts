@@ -1,6 +1,6 @@
 # Plan: your own data label text
 
-Status: Part 1 built (`DataLabelFormat`; see implementation notes, "Data label text"). Part 2 not started.
+Status: built (Part 1 `DataLabelFormat`, Part 2 `DataLabelValue`); see implementation notes, "Data label text".
 
 ## The problem
 

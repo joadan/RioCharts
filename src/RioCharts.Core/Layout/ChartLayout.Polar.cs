@@ -475,13 +475,13 @@ internal static partial class ChartLayout
         string SliceText(Resolved ring, Slice s, double total)
         {
             var share = Percent(s.Value / total, culture, ring.Spec.PercentFormat);
-            if (ring.Spec.DataLabelFormat is null)
+            if (ring.Spec.DataLabelFormat is null && ring.Data.LabelAt(s.Index) is null)
             {
                 return ring.Spec.Format is { } f ? ValueFormatter.Format(s.Value, culture, f) : share;
             }
 
             var value = ValueFormatter.Format(s.Value, culture, ring.Spec.Format ?? "");
-            return LabelText(ring.Spec, value, new LabelValues(value, Name: s.Label, Share: share), warnings);
+            return LabelText(ring.Spec, value, new LabelValues(value, Name: s.Label, Share: share), warnings, ring.Data.LabelAt(s.Index));
         }
 
         double RadiusFor(bool outside)
@@ -942,7 +942,7 @@ internal static partial class ChartLayout
             {
                 // Name and value just before the start of the track.
                 var (sx, sy) = Polar(cx, cy, rm, start);
-                var text = LabelText(spec, $"{b.Label} {valueText}", new LabelValues(valueText, Name: b.Label), warnings);
+                var text = LabelText(spec, $"{b.Label} {valueText}", new LabelValues(valueText, Name: b.Label), warnings, series.Data.LabelAt(b.Index));
                 if (text.Length > 0 && measure.Measure(text, small) <= sx - plot.X - 10)
                 {
                     labelNodes.Add(new GroupNode([new TextNode(text, new PointF((float)(sx - 10), (float)sy), new TextStyle("slice-label"), Anchor.End)])

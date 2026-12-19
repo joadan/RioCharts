@@ -1703,8 +1703,7 @@ and a definition can name the kind of font for server-side export:
 
 ## Data label text (`DataLabelFormat`)
 
-Not in Design.md; planned in `docs/data-label-text.md` (Part 1 there; Part 2, a function per item,
-is not built yet).
+Not in Design.md; planned in `docs/data-label-text.md` (Parts 1 and 2).
 
 - **Option:** `SeriesOptions.DataLabelFormat` (`dataLabelFormat` in JSON, `DataLabelFormat` on
   every series component, written by `ChartRazor`). A text with placeholders: `{value}`, `{name}`,
@@ -1722,5 +1721,15 @@ is not built yet).
 - **Not covered:** the gauge's value (the chart's, not a point's), tooltips (`TooltipValue`), the
   screen reader description (stays the built-in "name value" form so it reads the same on every
   chart), axis labels. `{share}` of a stack on stacked bars: later.
+- **Text per item (Part 2):** `DataLabelValue` (`Func<TItem, string?>`) on `SeriesBase`, like
+  `ColorValue`: run once per data change (and when it is first set or removed, not when the lambda
+  instance changes), aggregated points take their first item's text, not with `Data` or a
+  `SeriesBuffer`. The texts go into `SeriesData.Labels` (internal, set with `WithLabels`, in input
+  order and carried through every `SeriesData` copy and reorder like `Colors`). `LabelText` takes the
+  point's text first, then `DataLabelFormat`, then the built-in text; the point's text is a template
+  too, so placeholders work in it. A pie's "Other" slice and treemap groups have no item of their
+  own and keep the series' text. Not in JSON definitions: a `labelField` could fill the same column
+  later.
 - **Tests:** `DataLabelFormatTests` runs every snapshot reference chart whose labels show and checks
-  the template reaches them, so a new chart type with labels fails until it calls `LabelText`.
+  the template and the per-point text reach them, so a new chart type with labels fails until it
+  calls `LabelText`. `DataLabelValueTests` (bUnit) covers the parameter.

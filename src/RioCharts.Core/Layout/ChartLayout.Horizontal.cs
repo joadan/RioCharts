@@ -54,7 +54,7 @@ internal static partial class ChartLayout
                 {
                     var leftSide = ends.Count == 2 && x == left && left < right;
                     var valueText = ValueFormatter.Format(value, culture, format);
-                    var text = LabelText(r.Spec, valueText, new LabelValues(valueText, Name: PointName(r.Data, i, formatX)), warnings);
+                    var text = LabelText(r.Spec, valueText, new LabelValues(valueText, Name: PointName(r.Data, i, formatX)), warnings, r.Data.LabelAt(i));
                     if (text.Length == 0)
                     {
                         continue;
@@ -544,7 +544,7 @@ internal static partial class ChartLayout
             var style = styles.Add($"series-{r.ColorIndex}-bar", new Style { Fill = r.Color });
             var format = ValueFormat.Of(r.Spec.Format, spec.Y);
             string LabelOf(int i) => ValueFormatter.Format(r.Data.Y[i], culture, format) is var value
-                ? LabelText(r.Spec, value, new LabelValues(value, Name: PointName(r.Data, i, formatX)), warnings)
+                ? LabelText(r.Spec, value, new LabelValues(value, Name: PointName(r.Data, i, formatX)), warnings, r.Data.LabelAt(i))
                 : "";
             var nodes = new List<Node>();
             var points = new List<(float X, float Y, float Width, int Index, int Row, double Share)>();

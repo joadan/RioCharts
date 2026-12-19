@@ -17,6 +17,10 @@ the public API or saved chart definitions; breaking changes from earlier preview
   `{target}` (bullet). For example `"{value} ({ofFirst})"` shows a funnel stage's share of the first stage instead of the
   one before, and `"{name}: {share}"` names pie slices. `{{` and `}}` write a brace, an empty text hides a label, and a
   placeholder the chart type doesn't have is written as is, with a warning. Without it, labels are as before.
+- `DataLabelValue` on every series component: a data label text per item, e.g.
+  `s => s.Users >= s.Goal ? "{value} ✓" : null`. Null keeps `DataLabelFormat` (or the chart's own text), an empty text
+  hides that label, and the text may use the same placeholders. Aggregated points take their first item's text. Runs
+  once per data change; Blazor only (not in JSON definitions, not with `Data` or a `SeriesBuffer`).
 
 ### Changed
 

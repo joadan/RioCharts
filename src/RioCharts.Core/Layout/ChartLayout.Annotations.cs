@@ -416,12 +416,13 @@ internal static partial class ChartLayout
     private const int MaxDataLabels = 1000;
 
     /// <summary>
-    /// A data label's text: the series' <see cref="SeriesOptions.DataLabelFormat"/> filled in, else <paramref name="builtIn"/>.
-    /// An empty result means no label. A placeholder the chart type has no value for warns once per series.
+    /// A data label's text: the point's own text (<paramref name="own"/>, from <see cref="SeriesData.Labels"/>), else the series'
+    /// <see cref="SeriesOptions.DataLabelFormat"/>, with its placeholders filled in; else <paramref name="builtIn"/>. An empty
+    /// result means no label. A placeholder the chart type has no value for warns once per series.
     /// </summary>
-    private static string LabelText(SeriesOptions s, string builtIn, in LabelValues values, List<string> warnings)
+    private static string LabelText(SeriesOptions s, string builtIn, in LabelValues values, List<string> warnings, string? own = null)
     {
-        if (s.DataLabelFormat is not { } template)
+        if ((own ?? s.DataLabelFormat) is not { } template)
         {
             return builtIn;
         }
@@ -429,7 +430,8 @@ internal static partial class ChartLayout
         var text = LabelTemplate.Fill(template, values with { Series = values.Series ?? s.DisplayName }, out var unknown);
         if (unknown is not null)
         {
-            var warning = $"series '{s.Id}': dataLabelFormat uses {{{unknown}}}, which a {s.Type} series does not have; it is written as is. "
+            var source = own is null ? "dataLabelFormat" : "a DataLabelValue text";
+            var warning = $"series '{s.Id}': {source} uses {{{unknown}}}, which a {s.Type} series does not have; it is written as is. "
                 + $"Placeholders: {string.Join(", ", LabelTemplate.Names.Select(n => "{" + n + "}"))} (not every chart type has every one).";
             if (!warnings.Contains(warning))
             {
@@ -479,8 +481,9 @@ internal static partial class ChartLayout
             foreach (var a in anchors)
             {
                 var value = ValueFormatter.Format(a.Value, culture, format, compactFrom: 1e4);
-                var text = r.Spec.DataLabelFormat is null ? value
-                    : LabelText(r.Spec, value, new LabelValues(value, Name: PointName(r.Data, a.Index, formatX)), warnings);
+                var own = r.Data.LabelAt(a.Index);
+                var text = r.Spec.DataLabelFormat is null && own is null ? value
+                    : LabelText(r.Spec, value, new LabelValues(value, Name: PointName(r.Data, a.Index, formatX)), warnings, own);
                 if (text.Length == 0)
                 {
                     continue;

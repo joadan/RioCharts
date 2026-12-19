@@ -243,7 +243,7 @@ internal static partial class ChartLayout
 
                     if (r.Spec.DataLabels == true && !compact)
                     {
-                        var text = LabelText(r.Spec, F(v), new LabelValues(F(v), Name: XLabel(r.Data, i)), warnings);
+                        var text = LabelText(r.Spec, F(v), new LabelValues(F(v), Name: XLabel(r.Data, i)), warnings, r.Data.LabelAt(i));
                         if (text.Length > 0 && measure.Measure(text, font - 1) + 4 <= cellWidth && rowHeight >= font + 2)
                         {
                             labelNodes.Add(new TextNode(text, new PointF((float)px, (float)cy), new TextStyle(solid is not null && IsLightColor(solid) ? "heat-label-dark"

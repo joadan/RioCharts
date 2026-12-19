@@ -126,6 +126,17 @@ public abstract class SeriesBase<TItem> : ComponentBase, ISeriesSource, IDisposa
     [Parameter] public string? DataLabelFormat { get; set; }
 
     /// <summary>
+    /// The data label text of each item, e.g. <c>s =&gt; s.Users &gt;= s.Goal ? "{value} ✓" : null</c>: null keeps
+    /// <see cref="DataLabelFormat"/> (or the chart type's own text), an empty text hides that label. The text may hold the
+    /// same placeholders as <see cref="DataLabelFormat"/>, filled in by the chart (write them as <c>{{value}}</c> in an
+    /// interpolated string). Aggregated points take their first item's text. Runs once per data change, like the other
+    /// selectors; not with <c>Data</c> or a <c>SeriesBuffer</c>. Labels still show only where <see cref="DataLabels"/> shows them.
+    /// </summary>
+    [Parameter] public Func<TItem, string?>? DataLabelValue { get; set; }
+
+    private bool _hadDataLabelValue;
+
+    /// <summary>
     /// .NET format string for values in tooltips, data labels and the screen reader text, e.g. "0.0". Default: the format of
     /// the series' axis (its <c>Format</c> or <c>LabelFormatter</c>), else automatic. It does not change the axis labels:
     /// set the same format on the axis once, and leave it off the series.
@@ -282,11 +293,12 @@ public abstract class SeriesBase<TItem> : ComponentBase, ISeriesSource, IDisposa
         // Time buckets follow the chart's display zone (a cached instance per setting).
         var aggregateKey = (Aggregate, YAggregate is not null, XBucket, XBucket is null ? null : Chart.BucketZone);
         if (_buffer is null && (!ReferenceEquals(items, _lastItems) || aggregateKey != _lastAggregate || !Equals(DataSettings, _lastDataSettings)
-                || (ColorValue is not null) != _hadColorValue)
+                || (ColorValue is not null) != _hadColorValue || (DataLabelValue is not null) != _hadDataLabelValue)
             || !ReferenceEquals(Data, _lastData) || !Equals(DataVersion, _lastVersion))
         {
             _lastDataSettings = DataSettings;
             _hadColorValue = ColorValue is not null;
+            _hadDataLabelValue = DataLabelValue is not null;
             _lastItems = items;
             _lastData = Data;
             _lastVersion = DataVersion;
@@ -337,6 +349,14 @@ public abstract class SeriesBase<TItem> : ComponentBase, ISeriesSource, IDisposa
                 _data = _data.WithColors(_groups is { } grouped
                     ? [.. grouped.Select(g => g.Length > 0 ? colorOf(ItemList[g[0]]) : null)]
                     : [.. ItemList.Select(colorOf)]);
+            }
+
+            // Each point's label text from its item, the same way.
+            if (DataLabelValue is { } labelOf && Data is null && ItemList.Count > 0)
+            {
+                _data = _data.WithLabels(_groups is { } grouped
+                    ? [.. grouped.Select(g => g.Length > 0 ? labelOf(ItemList[g[0]]) : null)]
+                    : [.. ItemList.Select(labelOf)]);
             }
 
             changed = true;
