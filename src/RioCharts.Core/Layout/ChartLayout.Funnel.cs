@@ -12,8 +12,8 @@ internal static partial class ChartLayout
     private const int MaxFunnelStages = 40;
 
     /// <summary>
-    /// A funnel: one segment per stage, top to bottom in input order, taller and wider for a larger
-    /// stage and narrowing to the next stage's width, in a palette color of its own. The value and
+    /// A funnel: one segment per stage, top to bottom in input order, all equally tall, wider for a
+    /// larger stage and narrowing to the next stage's width, in a palette color of its own. The value and
     /// its share of the stage before are written inside (or just after a thin segment); the stage's
     /// name sits in a column on the left, joined to its segment by a thin line. One funnel per chart.
     /// </summary>
@@ -97,14 +97,13 @@ internal static partial class ChartLayout
         var funnelLeft = plot.X + (showLabels ? nameWidth + Leader : 0);
         var funnelWidth = Math.Max(2, plot.Right - funnelLeft);
 
-        // Heights follow the values: each stage gets a minimum (room for its name), and the rest
-        // of the funnel's height is shared in proportion to the stages' values.
+        // Every stage is as tall as the others (at least room for its name), so only the width shows the
+        // value and the sides slope by each stage's drop: equal drops make one straight edge.
         var n = stages.Count;
         var floor = n == 0 ? 0 : compact || !fits ? Math.Min(2, plot.Height / n) : labelFloor;
         var total = n == 0 ? 0 : Math.Max(n * floor, Math.Min(plot.Height, n * (compact ? 1e4 : 72)));
         var gap = n == 0 ? 0 : compact ? Math.Min(1, total / n * 0.1) : Math.Clamp(total / n * 0.08, 2, 5);
-        var sum = stages.Sum(i => Math.Max(0, r0!.Data.Y[i]));
-        var heights = stages.Select(i => floor + (total - n * floor) * (sum > 0 ? Math.Max(0, r0!.Data.Y[i]) / sum : 1.0 / n)).ToArray();
+        var heights = stages.Select(_ => total / n).ToArray();
         var top = plot.Y + Math.Max(0, (plot.Height - total) / 2);
         var largest = stages.Count == 0 ? 0 : stages.Max(i => Math.Max(0, r0!.Data.Y[i]));
         var widthScale = new ContinuousScale(0, largest > 0 ? largest : 1, 0, funnelWidth);
@@ -150,8 +149,11 @@ internal static partial class ChartLayout
                 var cy = (y1 + y2) / 2;
 
                 // Narrows to the next stage, never widens: a larger later stage is a wider segment of its own.
+                // The last stage keeps the slope of the one above (to at most half its width), so the outline
+                // does not end in a box.
                 var wTop = WidthOf(k);
-                var wBottom = k + 1 < stages.Count ? Math.Min(wTop, WidthOf(k + 1)) : wTop;
+                var wBottom = k + 1 < stages.Count ? Math.Min(wTop, WidthOf(k + 1))
+                    : k > 0 && WidthOf(k - 1) > wTop ? Math.Max(wTop / 2, wTop - (WidthOf(k - 1) - wTop)) : wTop;
 
                 // Stages are told apart by color, as in the usual funnel; a series color makes it one color.
                 var stageColor = data.Colors?[i] ?? (s.Color is null ? PaletteColor(spec, k) : color);

@@ -1050,14 +1050,17 @@ plain one-color funnel.
   `Aggregate`), never sorted by value. NaN stages are left out; negative values are drawn as zero
   with a warning. At most 40 stages (warning).
 - **Layout:** `ChartLayout.ComputeFunnel`; other series types, a second funnel series and all
-  annotations are skipped with a warning. Heights follow the values: each stage gets a minimum
-  (room for its name, a text line + 4 px) and the rest of the funnel's height (the plot,
-  at most 72 px per stage, centered vertically) is shared in proportion to the values, equally
-  when all are zero. Tooltip hover areas use each segment's height (`CellHeights`), with a
-  2–5 px gap between segments. A segment is centered, as wide at its top as its share of the
-  largest stage (at least 2 px above zero) and at its bottom as the next stage, but never wider
-  than its top: a larger later stage starts a wider segment of its own; the last one is a
-  rectangle. Stage colors are `ThemeTokens.Series(k)` per stage; a series `Color` makes them one
+  annotations are skipped with a warning. Every stage is equally tall: the funnel's height (the
+  plot, at most 72 px per stage, at least room for each name, a text line + 4 px; centered
+  vertically) is shared equally. Heights in proportion to the values (after a minimum per stage)
+  came first and were dropped: the minimum made small stages far too tall (a quarter of the
+  width, half the height) and the sides bent at a different angle at every stage. With equal
+  heights only the width shows the value and the slope shows the drop. Tooltip hover areas use
+  each segment's height (`CellHeights`), with a 2–5 px gap between segments. A segment is
+  centered, as wide at its top as its share of the largest stage (at least 2 px above zero) and
+  at its bottom as the next stage, but never wider than its top: a larger later stage starts a
+  wider segment of its own. The last one keeps the slope of the one above, to at most half its
+  width (a rectangle when there is none above, or the one above was not wider). Stage colors are `ThemeTokens.Series(k)` per stage; a series `Color` makes them one
   color, `ColorValue` a stage's own. No axis, grid or legend.
 - **Labels:** stage names in plain text (`axis-label`) in a column on the left, right-aligned to
   the widest name (shortened past 30 % of the plot), each joined to the side of its segment by a

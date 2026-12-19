@@ -55,16 +55,29 @@ public class FunnelTests
     }
 
     [Fact]
-    public void Heights_follow_the_values_with_room_for_every_label()
+    public void Stages_are_equally_tall_so_equal_drops_make_one_straight_side()
     {
-        var layout = Funnel(Shop, options: Wide);
+        // 20,000 → 17,000 → 14,000 → 11,000: the same drop each time.
+        var layout = Funnel(SeriesData.FromCategories(["A", "B", "C", "D"], [20000.0, 17000, 14000, 11000]), options: Wide);
 
         var heights = layout.Tooltip.Series.Single().CellHeights!;
-        Assert.True(heights.Zip(heights.Skip(1)).All(p => p.First > p.Second)); // larger stages are taller
-        Assert.All(heights, h => Assert.True(h >= 14, $"{h}")); // the smallest still fits its label
+        Assert.All(heights, h => Assert.Equal(heights[0], h, 1));
+        Assert.All(heights, h => Assert.True(h >= 14, $"{h}")); // room for every label
 
-        var equal = Funnel(SeriesData.FromCategories(["A", "B", "C"], [5.0, 5, 5]), options: Wide).Tooltip.Series.Single().CellHeights!;
-        Assert.All(equal, h => Assert.Equal(equal[0], h, 1));
+        // Each segment narrows by the same amount, the last one too (it continues the slope, no box at the end).
+        var narrowing = Stages(layout).Select(p => p.Path.Coords).Select(c => (c[2] - c[0]) - (c[4] - c[6])).ToList();
+        Assert.All(narrowing, d => Assert.Equal(narrowing[0], d, 1));
+        Assert.True(narrowing[0] > 0);
+    }
+
+    [Fact]
+    public void The_last_stage_narrows_to_at_most_half_its_width()
+    {
+        var last = Stages(Funnel(Signups)).Last().Path.Coords; // 180 → 45 is a steep drop
+
+        Assert.Equal((last[2] - last[0]) / 2, last[4] - last[6], 1);
+        var single = Stages(Funnel(SeriesData.FromCategories(["Only"], [7.0]))).Single().Path.Coords;
+        Assert.Equal(single[2] - single[0], single[4] - single[6], 1); // nothing to follow: a rectangle
     }
 
     [Fact]

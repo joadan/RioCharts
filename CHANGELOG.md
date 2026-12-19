@@ -12,6 +12,13 @@ the public API or saved chart definitions; breaking changes from earlier preview
   desktop, Citrix and other virtual desktop sessions and many group policies do, and users there often can't change
   it. Meant for internal apps; leave it on for a public site.
 
+### Changed
+
+- Funnel stages are now all the same height, and the last stage narrows at the slope of the one above (to at most half
+  its width) instead of ending in a rectangle. Before, small stages were too tall (a stage a quarter as wide as the
+  first could be half as tall) and the sides bent at a different angle at every stage. Only the width shows a stage's
+  value now, and equal drops make a straight side.
+
 ## 1.0.181 (2026-12-10)
 
 ### Fixed
