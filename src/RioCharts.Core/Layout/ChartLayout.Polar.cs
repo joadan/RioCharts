@@ -472,8 +472,17 @@ internal static partial class ChartLayout
         var outer = slicesPerRing[0];
         var showLabels = !compact && (outer.Ring.Spec.DataLabels ?? true); // compact: no labels, the pie fills the box
         var full = compact ? Math.Max(2, Fit(plot.Width, plot.Height)) : Math.Max(10.0, Fit(plot.Width - 8, plot.Height - 8));
-        string LabelText(Resolved ring, Slice s, double total) =>
-            ring.Spec.Format is { } f ? ValueFormatter.Format(s.Value, culture, f) : Percent(s.Value / total, culture, ring.Spec.PercentFormat);
+        string SliceText(Resolved ring, Slice s, double total)
+        {
+            var share = Percent(s.Value / total, culture, ring.Spec.PercentFormat);
+            if (ring.Spec.DataLabelFormat is null)
+            {
+                return ring.Spec.Format is { } f ? ValueFormatter.Format(s.Value, culture, f) : share;
+            }
+
+            var value = ValueFormatter.Format(s.Value, culture, ring.Spec.Format ?? "");
+            return LabelText(ring.Spec, value, new LabelValues(value, Name: s.Label, Share: share), warnings);
+        }
 
         double RadiusFor(bool outside)
         {
@@ -482,7 +491,7 @@ internal static partial class ChartLayout
                 return full;
             }
 
-            var widest = outer.Slices.Max(s => measure.Measure(LabelText(outer.Ring, s, outer.Total), small));
+            var widest = outer.Slices.Max(s => measure.Measure(SliceText(outer.Ring, s, outer.Total), small));
             return Fit(plot.Width - 2 * (widest + 30), plot.Height - 2 * textHeight);
         }
 
@@ -536,7 +545,7 @@ internal static partial class ChartLayout
                 acc += s.Value;
                 var a1 = start + sweep * acc / outer.Total;
                 var r0 = full * (innerFraction + (1 - innerFraction) * (n - 1) / n);
-                needsOutside |= !FitsInside(r0, full, a0, a1, measure.Measure(LabelText(outer.Ring, s, outer.Total), small));
+                needsOutside |= !FitsInside(r0, full, a0, a1, measure.Measure(SliceText(outer.Ring, s, outer.Total), small));
             }
 
             if (needsOutside && RadiusFor(true) >= Math.Max(30, full * 0.55))
@@ -603,7 +612,12 @@ internal static partial class ChartLayout
                     continue;
                 }
 
-                var text = LabelText(ring, s, sum);
+                var text = SliceText(ring, s, sum);
+                if (text.Length == 0)
+                {
+                    continue;
+                }
+
                 var w = measure.Measure(text, small);
                 var mid = (a0 + a1) / 2;
                 var labelKey = "labels:" + (s.Index < 0 ? OtherSliceKey : s.Label); // fades with its slice on legend hover
@@ -928,8 +942,8 @@ internal static partial class ChartLayout
             {
                 // Name and value just before the start of the track.
                 var (sx, sy) = Polar(cx, cy, rm, start);
-                var text = $"{b.Label} {valueText}";
-                if (measure.Measure(text, small) <= sx - plot.X - 10)
+                var text = LabelText(spec, $"{b.Label} {valueText}", new LabelValues(valueText, Name: b.Label), warnings);
+                if (text.Length > 0 && measure.Measure(text, small) <= sx - plot.X - 10)
                 {
                     labelNodes.Add(new GroupNode([new TextNode(text, new PointF((float)(sx - 10), (float)sy), new TextStyle("slice-label"), Anchor.End)])
                     {

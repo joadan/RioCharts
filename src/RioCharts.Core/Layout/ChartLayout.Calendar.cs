@@ -265,8 +265,9 @@ internal static partial class ChartLayout
                 points.Add((cx, cy, i));
                 if (r.Spec.DataLabels == true && !compact)
                 {
-                    var text = F(v);
-                    if (measure.Measure(text, font - 1) + 4 <= cell && cell >= font + 2)
+                    var text = LabelText(r.Spec, F(v), new LabelValues(F(v), Name: DayLabel((int)Math.Floor((time?.ToDisplay(r.Data.X[i]) ?? r.Data.X[i]) / MsPerDay))),
+                        warnings);
+                    if (text.Length > 0 && measure.Measure(text, font - 1) + 4 <= cell && cell >= font + 2)
                     {
                         labelNodes.Add(new TextNode(text, new PointF(cx, cy), new TextStyle(Opacity(v) > 0.55 ? "heat-label-inverse" : "heat-label"), Anchor.Middle)
                         {

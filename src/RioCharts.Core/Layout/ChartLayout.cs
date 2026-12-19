@@ -968,7 +968,7 @@ internal static partial class ChartLayout
                 options.InteractiveAnnotations, below, above, placedLabels, dragHandles, spec.X.Format, time);
             if (!compact)
             {
-                labelNodes.AddRange(BuildDataLabels(labelAnchors, plot, culture, measure, font, styles, placedLabels, warnings));
+                labelNodes.AddRange(BuildDataLabels(labelAnchors, plot, culture, measure, font, styles, placedLabels, warnings, formatX));
             }
         }
 

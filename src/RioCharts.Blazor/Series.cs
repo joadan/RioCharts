@@ -115,6 +115,17 @@ public abstract class SeriesBase<TItem> : ComponentBase, ISeriesSource, IDisposa
     [Parameter] public bool? DataLabels { get; set; }
 
     /// <summary>
+    /// The text of each data label, with placeholders the chart fills in: <c>{value}</c> (the value, with <see cref="Format"/>),
+    /// <c>{name}</c> (the point's x: category, stage, slice, cell or date), <c>{series}</c>, and where the chart type has them
+    /// <c>{share}</c> (pie, donut, treemap: share of the whole), <c>{ofPrevious}</c> and <c>{ofFirst}</c> (funnel),
+    /// <c>{target}</c> (bullet). E.g. <c>"{value} users ({ofFirst})"</c> or <c>"{name}: {share}"</c>. <c>{{</c> and <c>}}</c>
+    /// write a brace; an empty result hides that label. Range bars: <c>{value}</c> is the bar's length and <c>{name}</c> its
+    /// row; treemaps: the text replaces the value under each cell's name. Default: the chart type's own text. Labels still show
+    /// only where <see cref="DataLabels"/> shows them.
+    /// </summary>
+    [Parameter] public string? DataLabelFormat { get; set; }
+
+    /// <summary>
     /// .NET format string for values in tooltips, data labels and the screen reader text, e.g. "0.0". Default: the format of
     /// the series' axis (its <c>Format</c> or <c>LabelFormatter</c>), else automatic. It does not change the axis labels:
     /// set the same format on the axis once, and leave it off the series.
@@ -182,6 +193,7 @@ public abstract class SeriesBase<TItem> : ComponentBase, ISeriesSource, IDisposa
         YAxisId = YAxisId,
         Stack = Stack,
         DataLabels = DataLabels,
+        DataLabelFormat = DataLabelFormat,
         Format = Format,
         ColorBands = StableBands(),
         Aggregate = YAggregate is null ? Aggregate : null, // counts get whole-number ticks

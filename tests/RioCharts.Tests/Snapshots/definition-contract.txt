@@ -49,6 +49,7 @@ field series[].colorBands[].label
 field series[].colorField
 field series[].curve
 field series[].dash
+field series[].dataLabelFormat
 field series[].dataLabels
 field series[].dataset
 field series[].directionColors

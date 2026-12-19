@@ -292,8 +292,10 @@ internal static partial class ChartLayout
                 {
                     var top = inset.Y + 4 + small * 0.65;
                     groupTexts[node.Group].Add(new TextNode(name, new PointF(inset.X + 6, (float)top), new TextStyle("data-label-inverse"), Anchor.Start));
-                    var value = Format(node.Value);
-                    if (inset.Height >= small * 2.5 + 8 && measure.Measure(value, small) <= inset.Width - 12)
+                    // The second line: the value, or the series' DataLabelFormat (the name stays the first line).
+                    var value = LabelText(series.Spec, Format(node.Value), new LabelValues(Format(node.Value), Name: node.Name,
+                        Share: total > 0 ? Percent(node.Value / total, culture) : ""), warnings);
+                    if (value.Length > 0 && inset.Height >= small * 2.5 + 8 && measure.Measure(value, small) <= inset.Width - 12)
                     {
                         groupTexts[node.Group].Add(new TextNode(value, new PointF(inset.X + 6, (float)(top + small * 1.25)), new TextStyle("treemap-value"), Anchor.Start));
                     }

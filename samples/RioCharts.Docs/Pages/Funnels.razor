@@ -12,7 +12,7 @@
     <Description>
         <p>
             <code>FunnelSeries</code> draws one segment per item, top to bottom in the order of the items: <code>XValue</code> is the stage
-            and <code>YValue</code> how many reached it. Larger stages are taller as well as wider. Each segment has a palette color of its own and shows its value and its share of
+            and <code>YValue</code> how many reached it. Every stage is equally tall, so the width alone shows how many reached it and the slope of the sides shows the drop. Each segment has a palette color of its own and shows its value and its share of
             the stage before; the stage names sit in a column on the left, each with a thin line to its segment. A value that does not fit in its segment
             goes just after it. The tooltip adds the share of the first stage. <code>DataLabels="false"</code> leaves the values out.
         </p>
@@ -20,6 +20,24 @@
     <ChildContent>
         <RioChart TItem="Stage" Items="Shop" Title="Shop funnel, March" Height="300">
             <FunnelSeries Name="Visitors" XValue="s => s.Name" YValue="s => s.Users" Format="#,0" />
+        </RioChart>
+    </ChildContent>
+</Example>
+
+<Example Title="Your own label text" Code="@LabelCode">
+    <Description>
+        <p>
+            <code>DataLabelFormat</code> sets the text of each label, with placeholders the chart fills in: <code>{value}</code>,
+            <code>{name}</code>, <code>{ofPrevious}</code> (the share of the stage before, as in the default label) and <code>{ofFirst}</code>
+            (the share of the first stage). Here each stage shows its share of the visits instead of the stage before. <code>{{</code> and <code>}}</code>
+            write a brace, and an empty text leaves a label out. Every chart type with data labels takes it, with placeholders of its own:
+            <code>{share}</code> on pies, donuts and treemaps, <code>{target}</code> on bullets. In JSON definitions:
+            <code>"dataLabelFormat": "{value} ({ofFirst})"</code>.
+        </p>
+    </Description>
+    <ChildContent>
+        <RioChart TItem="Stage" Items="Shop" Height="300">
+            <FunnelSeries Name="Visitors" XValue="s => s.Name" YValue="s => s.Users" Format="#,0" DataLabelFormat="{value} ({ofFirst})" />
         </RioChart>
     </ChildContent>
 </Example>
@@ -71,6 +89,13 @@
         new("Product page", "Web", 5200), new("Product page", "App", 2900), new("Cart", "Web", 1300), new("Cart", "App", 1100),
         new("Checkout", "Web", 610), new("Checkout", "App", 540), new("Paid", "Web", 470), new("Paid", "App", 450),
     ];
+
+    private const string LabelCode = """
+        <RioChart Items="shop">
+            <FunnelSeries Name="Visitors" XValue="s => s.Name" YValue="s => s.Users" Format="#,0"
+                          DataLabelFormat="{value} ({ofFirst})" />
+        </RioChart>
+        """;
 
     private const string StagesCode = """
         <RioChart Items="shop" Title="Shop funnel, March">

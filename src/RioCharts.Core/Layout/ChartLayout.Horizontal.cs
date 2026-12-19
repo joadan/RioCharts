@@ -15,7 +15,8 @@ internal static partial class ChartLayout
     /// </summary>
     private static void HorizontalDumbbells(Resolved r, (double From, double To, int Index)[] segments, Func<SeriesData, int, int> rowOf, BandScale band,
         Scales.ContinuousScale valueScale, RectF plot, bool compact, Text.ITextMeasurer measure, double font, CultureInfo culture, ValueFormat format, StyleTable styles,
-        List<Node> nodes, List<Node> labelNodes, List<(float X, float Y, float Width, int Index, int Row, double Share)> points)
+        List<Node> nodes, List<Node> labelNodes, List<(float X, float Y, float Width, int Index, int Row, double Share)> points, Func<double, string> formatX,
+        List<string> warnings)
     {
         const double radius = Series.DumbbellSeriesType.Radius;
         var connectors = new PathBuilder();
@@ -52,7 +53,13 @@ internal static partial class ChartLayout
                 foreach (var (value, x) in new[] { (from, x0), (to, x1) }.Where(e => double.IsFinite(e.Item1)))
                 {
                     var leftSide = ends.Count == 2 && x == left && left < right;
-                    var text = ValueFormatter.Format(value, culture, format);
+                    var valueText = ValueFormatter.Format(value, culture, format);
+                    var text = LabelText(r.Spec, valueText, new LabelValues(valueText, Name: PointName(r.Data, i, formatX)), warnings);
+                    if (text.Length == 0)
+                    {
+                        continue;
+                    }
+
                     var at = leftSide ? x - radius - 4 : x + radius + 4;
                     var w = measure.Measure(text, font - 1);
                     if (leftSide ? at - w >= plot.X - 4 : at + w <= plot.Right + 8)
@@ -536,13 +543,16 @@ internal static partial class ChartLayout
             var stacked = r.StackGroup is not null && IsBar(r);
             var style = styles.Add($"series-{r.ColorIndex}-bar", new Style { Fill = r.Color });
             var format = ValueFormat.Of(r.Spec.Format, spec.Y);
+            string LabelOf(int i) => ValueFormatter.Format(r.Data.Y[i], culture, format) is var value
+                ? LabelText(r.Spec, value, new LabelValues(value, Name: PointName(r.Data, i, formatX)), warnings)
+                : "";
             var nodes = new List<Node>();
             var points = new List<(float X, float Y, float Width, int Index, int Row, double Share)>();
             var errors = HasErrors(r) ? new PathBuilder() : null;
             var anyError = false;
             if (IsDumbbell(r))
             {
-                HorizontalDumbbells(r, segments[r], rowOf, band, valueScale, plot, compact, measure, font, culture, format, styles, nodes, labelNodes, points);
+                HorizontalDumbbells(r, segments[r], rowOf, band, valueScale, plot, compact, measure, font, culture, format, styles, nodes, labelNodes, points, formatX, warnings);
             }
             else if (IsBox(r))
             {
@@ -594,9 +604,8 @@ internal static partial class ChartLayout
                     anyError = true;
                 }
 
-                if (r.Spec.DataLabels == true && !compact)
+                if (r.Spec.DataLabels == true && !compact && LabelOf(i) is { Length: > 0 } text)
                 {
-                    var text = ValueFormatter.Format(r.Data.Y[i], culture, format);
                     var textWidth = measure.Measure(text, font - 1);
                     var positive = end >= start;
                     var outside = positive ? x1 + 4 + textWidth <= plot.Right + 8 : x0 - 4 - textWidth >= plot.X - 4;

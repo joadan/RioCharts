@@ -415,6 +415,37 @@ internal static partial class ChartLayout
 
     private const int MaxDataLabels = 1000;
 
+    /// <summary>
+    /// A data label's text: the series' <see cref="SeriesOptions.DataLabelFormat"/> filled in, else <paramref name="builtIn"/>.
+    /// An empty result means no label. A placeholder the chart type has no value for warns once per series.
+    /// </summary>
+    private static string LabelText(SeriesOptions s, string builtIn, in LabelValues values, List<string> warnings)
+    {
+        if (s.DataLabelFormat is not { } template)
+        {
+            return builtIn;
+        }
+
+        var text = LabelTemplate.Fill(template, values with { Series = values.Series ?? s.DisplayName }, out var unknown);
+        if (unknown is not null)
+        {
+            var warning = $"series '{s.Id}': dataLabelFormat uses {{{unknown}}}, which a {s.Type} series does not have; it is written as is. "
+                + $"Placeholders: {string.Join(", ", LabelTemplate.Names.Select(n => "{" + n + "}"))} (not every chart type has every one).";
+            if (!warnings.Contains(warning))
+            {
+                warnings.Add(warning);
+            }
+        }
+
+        return text.Trim();
+    }
+
+    /// <summary>The text of each point's x for <c>{name}</c> in a data label: its category, else <paramref name="formatX"/>.</summary>
+    private static string PointName(SeriesData data, int i, Func<double, string> formatX) =>
+        data.Kind == XKind.Category
+            ? ((int)data.X[i] is var c && c >= 0 && c < data.Categories.Count ? data.Categories[c] : "")
+            : formatX(data.X[i]);
+
     /// <summary>The height of a data label's box at the chart's font size.</summary>
     private static double DataLabelHeight(double font) => Math.Max(9, font - 1) * 1.25;
 
@@ -430,7 +461,7 @@ internal static partial class ChartLayout
     /// A label that would overlap an earlier one is left out.
     /// </summary>
     private static List<Node> BuildDataLabels(List<(Resolved Series, List<LabelAnchor> Anchors)> series, RectF plot, CultureInfo culture,
-        ITextMeasurer measure, double font, StyleTable styles, List<RectF> placed, List<string> warnings)
+        ITextMeasurer measure, double font, StyleTable styles, List<RectF> placed, List<string> warnings, Func<double, string> formatX)
     {
         var small = Math.Max(9, font - 1);
         var h = DataLabelHeight(font);
@@ -447,7 +478,14 @@ internal static partial class ChartLayout
             var nodes = new List<Node>();
             foreach (var a in anchors)
             {
-                var text = ValueFormatter.Format(a.Value, culture, format, compactFrom: 1e4);
+                var value = ValueFormatter.Format(a.Value, culture, format, compactFrom: 1e4);
+                var text = r.Spec.DataLabelFormat is null ? value
+                    : LabelText(r.Spec, value, new LabelValues(value, Name: PointName(r.Data, a.Index, formatX)), warnings);
+                if (text.Length == 0)
+                {
+                    continue;
+                }
+
                 var w = measure.Measure(text, small);
                 var candidates = new List<(double Y, Baseline Baseline, bool Inverse)>();
                 if (a.Width > 0)
