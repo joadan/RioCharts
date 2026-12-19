@@ -77,7 +77,7 @@ public sealed class SeriesData
 
         return new SeriesData(X, Y, Kind, Categories, SourceIndex)
         {
-            TimeOffsets = TimeOffsets, Low = Low, Box = Box, Candles = Candles, Totals = Totals, Sizes = Sizes, Colors = any ? values : null,
+            TimeOffsets = TimeOffsets, Low = Low, Box = Box, Candles = Candles, Totals = Totals, Sizes = Sizes, Colors = any ? values : null, Labels = Labels,
             Rows = Rows, EndOffsets = EndOffsets, Targets = Targets, ErrorLow = ErrorLow, ErrorHigh = ErrorHigh,
             Latitudes = Latitudes, Longitudes = Longitudes,
         };
@@ -104,8 +104,38 @@ public sealed class SeriesData
             lon[i] = source < longitudes.Length ? longitudes[source] : double.NaN;
         }
 
-        return new SeriesData(X, Y, Kind, Categories, SourceIndex) { TimeOffsets = TimeOffsets, Colors = Colors, Latitudes = lat, Longitudes = lon };
+        return new SeriesData(X, Y, Kind, Categories, SourceIndex) { TimeOffsets = TimeOffsets, Colors = Colors, Labels = Labels, Latitudes = lat, Longitudes = lon };
     }
+
+    /// <summary>
+    /// Each point's own data label text (<c>DataLabelValue</c> on a series component), null where the point keeps the
+    /// series' <see cref="SeriesOptions.DataLabelFormat"/> or the chart's own text; null when no point has one. May hold the
+    /// template's placeholders. Set with <see cref="WithLabels"/>.
+    /// </summary>
+    internal string?[]? Labels { get; private set; }
+
+    /// <summary>
+    /// The same points with a data label text each. <paramref name="labels"/> is in input order like the y values: index i
+    /// is the text of input item (or group) i; null keeps the series' text.
+    /// </summary>
+    internal SeriesData WithLabels(IReadOnlyList<string?> labels)
+    {
+        var values = new string?[Count];
+        var any = false;
+        for (var i = 0; i < values.Length; i++)
+        {
+            var source = ToSourceIndex(i);
+            values[i] = source < labels.Count ? labels[source] : null;
+            any |= values[i] is not null;
+        }
+
+        var copy = (SeriesData)MemberwiseClone();
+        copy.Labels = any ? values : null;
+        return copy;
+    }
+
+    /// <summary>A point's own data label text, or null.</summary>
+    internal string? LabelAt(int point) => Labels is { } labels && point >= 0 && point < labels.Length ? labels[point] : null;
 
     /// <summary>The color of a point: its own, or <paramref name="fallback"/> (the series color).</summary>
     public string ColorAt(int point, string fallback) => Colors is { } colors && point >= 0 && point < colors.Length && colors[point] is { } own ? own : fallback;
@@ -124,7 +154,7 @@ public sealed class SeriesData
             values[i] = source < low.Length ? low[source] : double.NaN;
         }
 
-        return new SeriesData(X, Y, Kind, Categories, SourceIndex) { TimeOffsets = TimeOffsets, Low = values, Totals = Totals, Sizes = Sizes, Colors = Colors, Targets = Targets, ErrorLow = ErrorLow, ErrorHigh = ErrorHigh };
+        return new SeriesData(X, Y, Kind, Categories, SourceIndex) { TimeOffsets = TimeOffsets, Low = values, Totals = Totals, Sizes = Sizes, Colors = Colors, Labels = Labels, Targets = Targets, ErrorLow = ErrorLow, ErrorHigh = ErrorHigh };
     }
 
     /// <summary>
@@ -162,7 +192,7 @@ public sealed class SeriesData
 
         return new SeriesData(X, any ? y : Y, Kind, Categories, SourceIndex)
         {
-            TimeOffsets = TimeOffsets, Low = Low, Colors = Colors, Sizes = Sizes, Totals = any ? flags : null, ErrorLow = ErrorLow, ErrorHigh = ErrorHigh,
+            TimeOffsets = TimeOffsets, Low = Low, Colors = Colors, Labels = Labels, Sizes = Sizes, Totals = any ? flags : null, ErrorLow = ErrorLow, ErrorHigh = ErrorHigh,
         };
     }
 
@@ -188,7 +218,7 @@ public sealed class SeriesData
 
         return new SeriesData(X, Y, Kind, Categories, SourceIndex)
         {
-            TimeOffsets = TimeOffsets, Low = Low, Box = Box, Candles = Candles, Totals = Totals, Colors = Colors, Sizes = values, Targets = Targets, ErrorLow = ErrorLow, ErrorHigh = ErrorHigh,
+            TimeOffsets = TimeOffsets, Low = Low, Box = Box, Candles = Candles, Totals = Totals, Colors = Colors, Labels = Labels, Sizes = values, Targets = Targets, ErrorLow = ErrorLow, ErrorHigh = ErrorHigh,
         };
     }
 
@@ -219,7 +249,7 @@ public sealed class SeriesData
 
         return new SeriesData(X, Y, Kind, Categories, SourceIndex)
         {
-            TimeOffsets = TimeOffsets, Low = Low, Box = Box, Candles = Candles, Totals = Totals, Colors = Colors, Sizes = Sizes, Rows = Rows, Targets = Targets,
+            TimeOffsets = TimeOffsets, Low = Low, Box = Box, Candles = Candles, Totals = Totals, Colors = Colors, Labels = Labels, Sizes = Sizes, Rows = Rows, Targets = Targets,
             ErrorLow = lows, ErrorHigh = highs,
         };
     }
@@ -246,7 +276,7 @@ public sealed class SeriesData
 
         return new SeriesData(X, Y, Kind, Categories, SourceIndex)
         {
-            TimeOffsets = TimeOffsets, Low = Low, Box = Box, Candles = Candles, Totals = Totals, Colors = Colors, Sizes = Sizes, Rows = Rows, Targets = values, ErrorLow = ErrorLow, ErrorHigh = ErrorHigh,
+            TimeOffsets = TimeOffsets, Low = Low, Box = Box, Candles = Candles, Totals = Totals, Colors = Colors, Labels = Labels, Sizes = Sizes, Rows = Rows, Targets = values, ErrorLow = ErrorLow, ErrorHigh = ErrorHigh,
         };
     }
 
@@ -272,7 +302,7 @@ public sealed class SeriesData
             y[i] = ordered[i].Close;
         }
 
-        return new SeriesData(X, y, Kind, Categories, SourceIndex) { TimeOffsets = TimeOffsets, Candles = CandleColumns.From(ordered), Sizes = Sizes, Colors = Colors };
+        return new SeriesData(X, y, Kind, Categories, SourceIndex) { TimeOffsets = TimeOffsets, Candles = CandleColumns.From(ordered), Sizes = Sizes, Colors = Colors, Labels = Labels };
     }
 
     /// <summary>
@@ -361,7 +391,7 @@ public sealed class SeriesData
             y[i] = ordered[i].HasBox ? ordered[i].Median : double.NaN;
         }
 
-        return new SeriesData(X, y, Kind, Categories, SourceIndex) { TimeOffsets = TimeOffsets, Low = Low, Box = BoxColumns.From(ordered), Sizes = Sizes, Colors = Colors };
+        return new SeriesData(X, y, Kind, Categories, SourceIndex) { TimeOffsets = TimeOffsets, Low = Low, Box = BoxColumns.From(ordered), Sizes = Sizes, Colors = Colors, Labels = Labels };
     }
 
     /// <summary>
@@ -417,7 +447,7 @@ public sealed class SeriesData
         {
             return new SeriesData(x, Y, Kind, Categories, SourceIndex)
             {
-                Low = Low, Box = Box, Candles = Candles, Totals = Totals, Sizes = Sizes, Colors = Colors, Rows = Rows, Targets = Targets, ErrorLow = ErrorLow, ErrorHigh = ErrorHigh,
+                Low = Low, Box = Box, Candles = Candles, Totals = Totals, Sizes = Sizes, Colors = Colors, Labels = Labels, Rows = Rows, Targets = Targets, ErrorLow = ErrorLow, ErrorHigh = ErrorHigh,
             };
         }
 
@@ -453,6 +483,11 @@ public sealed class SeriesData
         if (Colors is { } colors)
         {
             result.Colors = [.. order.Select(i => colors[i])];
+        }
+
+        if (Labels is { } labels)
+        {
+            result.Labels = [.. order.Select(i => labels[i])];
         }
 
         if (Totals is { } totals)
@@ -509,12 +544,12 @@ public sealed class SeriesData
             values[i] = source < rows.Count ? rows[source] ?? "" : "";
         }
 
-        return new SeriesData(X, Y, Kind, Categories, SourceIndex) { TimeOffsets = TimeOffsets, EndOffsets = EndOffsets, Colors = Colors, Rows = values };
+        return new SeriesData(X, Y, Kind, Categories, SourceIndex) { TimeOffsets = TimeOffsets, EndOffsets = EndOffsets, Colors = Colors, Labels = Labels, Rows = values };
     }
 
     /// <summary>Range bars: the same bars with new ends (e.g. converted to instants).</summary>
     internal SeriesData WithEnds(double[] end) =>
-        new(X, end, Kind, Categories, SourceIndex) { TimeOffsets = TimeOffsets, Colors = Colors, Rows = Rows };
+        new(X, end, Kind, Categories, SourceIndex) { TimeOffsets = TimeOffsets, Colors = Colors, Labels = Labels, Rows = Rows };
 
     /// <summary>
     /// Range bars from items: a bar from <paramref name="start"/> to <paramref name="end"/> (both

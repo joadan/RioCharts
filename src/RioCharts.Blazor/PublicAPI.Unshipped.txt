@@ -5,3 +5,5 @@ RioCharts.Blazor.RioChartDefaults.RespectReducedMotion.get -> bool?
 RioCharts.Blazor.RioChartDefaults.RespectReducedMotion.init -> void
 RioCharts.Blazor.SeriesBase<TItem>.DataLabelFormat.get -> string?
 RioCharts.Blazor.SeriesBase<TItem>.DataLabelFormat.set -> void
+RioCharts.Blazor.SeriesBase<TItem>.DataLabelValue.get -> System.Func<TItem, string?>?
+RioCharts.Blazor.SeriesBase<TItem>.DataLabelValue.set -> void

@@ -84,6 +84,29 @@ public class DataLabelFormatTests
         Assert.DoesNotContain(layout.Warnings, w => w.Contains("dataLabelFormat", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [MemberData(nameof(LabelledCases))]
+    public void Every_chart_type_with_data_labels_writes_each_points_own_text(string name)
+    {
+        var c = SnapshotTests.Cases[name];
+        var own = c with { Data = c.Data.ToDictionary(d => d.Key, d => d.Value.WithLabels([.. Enumerable.Repeat("«{value}»", d.Value.Count)])) };
+
+        var layout = LayoutOf(own, true, "‹{value}›"); // the point's own text wins over the series' template
+
+        // (An "Other" slice or a treemap group has no item of its own, so it keeps the series' template.)
+        Assert.Contains(Texts(layout), t => t.StartsWith('«') && t.EndsWith('»') && t.Length > 2);
+    }
+
+    [Fact]
+    public void A_points_own_text_stays_with_it_when_the_stages_are_sorted()
+    {
+        var data = SeriesData.FromCategories(["Cart", "Visits", "Views"], [7000.0, 15000, 10000]).WithLabels(["cart", null, "views"]);
+
+        var layout = Layout(new SeriesOptions { Id = "f", Type = SeriesType.Funnel, Sort = ChartSort.Descending }, data, Options with { Width = 900, Height = 400 });
+
+        Assert.Equal(["15,000 (100%)", "views", "cart"], Texts(layout).Where(t => t.Contains('%') || t is "views" or "cart"));
+    }
+
     // ---------- Chart types' own placeholders ----------
 
     private static readonly SeriesData Shop = SeriesData.FromCategories(["Visits", "Views", "Cart", "Paid"], [15000.0, 10000, 7000, 4000]);

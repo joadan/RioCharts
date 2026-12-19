@@ -42,6 +42,24 @@
     </ChildContent>
 </Example>
 
+<Example Title="A text per stage" Code="@PerStageCode">
+    <Description>
+        <p>
+            <code>DataLabelValue</code> gives each item its own label text, for example to mark the stages that met their goal.
+            It returns <code>null</code> to keep the series' text (here the default value and share), or an empty text to leave a
+            label out. The text may use the same placeholders as <code>DataLabelFormat</code>; in an interpolated string write
+            them with double braces, <code>$"{s.Region}: {{value}}"</code>. It runs once when the items change, not on every
+            render. Every series takes it.
+        </p>
+    </Description>
+    <ChildContent>
+        <RioChart TItem="Goal" Items="Goals" Height="300">
+            <FunnelSeries Name="Visitors" XValue="s => s.Name" YValue="s => s.Users" Format="#,0"
+                          DataLabelValue="@(s => s.Users >= s.Target ? "{value} ✓ goal" : null)" />
+        </RioChart>
+    </ChildContent>
+</Example>
+
 <Example Title="From raw events" Code="@EventsCode">
     <Description>
         <p>
@@ -78,6 +96,10 @@
 
     private sealed record Event(string Step, string Channel, double Count);
 
+    private sealed record Goal(string Name, double Users, double Target);
+
+    private static readonly Goal[] Goals = [new("Visits", 15000, 12000), new("Product views", 10000, 11000), new("Cart", 7000, 6000), new("Checkout", 4000, 4500), new("Purchase", 2000, 1800)];
+
     private IReadOnlyCollection<Event> _picked = [];
 
     private static readonly Stage[] Shop = [new("Visits", 15000), new("Product views", 10000), new("Cart", 7000), new("Checkout", 4000), new("Purchase", 2000)];
@@ -94,6 +116,13 @@
         <RioChart Items="shop">
             <FunnelSeries Name="Visitors" XValue="s => s.Name" YValue="s => s.Users" Format="#,0"
                           DataLabelFormat="{value} ({ofFirst})" />
+        </RioChart>
+        """;
+
+    private const string PerStageCode = """
+        <RioChart Items="goals">
+            <FunnelSeries Name="Visitors" XValue="s => s.Name" YValue="s => s.Users" Format="#,0"
+                          DataLabelValue="@(s => s.Users >= s.Target ? "{value} ✓ goal" : null)" />
         </RioChart>
         """;
 

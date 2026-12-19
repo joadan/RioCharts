@@ -173,7 +173,7 @@ internal static partial class ChartLayout
                 var ofFirst = k == 0 ? null : Share(v, first);
                 var ofPrevious = k == 0 ? FunnelPercent(1, culture) : Share(v, before);
                 var text = LabelText(s, ofPrevious is null ? valueText : $"{valueText} ({ofPrevious})",
-                    new LabelValues(valueText, Name: labels[k], OfPrevious: ofPrevious ?? "", OfFirst: k == 0 ? FunnelPercent(1, culture) : ofFirst ?? ""), warnings);
+                    new LabelValues(valueText, Name: labels[k], OfPrevious: ofPrevious ?? "", OfFirst: k == 0 ? FunnelPercent(1, culture) : ofFirst ?? ""), warnings, data.LabelAt(i));
 
 
                 // The value inside the segment when it fits at the text's lower edge, else just after it.

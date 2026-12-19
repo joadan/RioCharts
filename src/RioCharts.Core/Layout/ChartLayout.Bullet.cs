@@ -208,7 +208,7 @@ internal static partial class ChartLayout
 
                 var valueText = Format(v);
                 var labelText = s.DataLabels == true && !compact
-                    ? LabelText(s, valueText, new LabelValues(valueText, Name: label, Target: double.IsFinite(target) ? Format(target) : ""), warnings)
+                    ? LabelText(s, valueText, new LabelValues(valueText, Name: label, Target: double.IsFinite(target) ? Format(target) : ""), warnings, r.Data.LabelAt(i))
                     : "";
                 if (labelText.Length > 0)
                 {

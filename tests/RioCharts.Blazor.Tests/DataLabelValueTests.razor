@@ -1,0 +1,60 @@
+@inherits ChartTestBase
+
+@code {
+    private sealed record Stage(string Name, double Users, double Goal);
+
+    private static readonly Stage[] Shop = [new("Visits", 15000, 12000), new("Views", 10000, 11000), new("Cart", 7000, 6000), new("Paid", 4000, 5000)];
+
+    private sealed record Order(string Day, double Amount, bool Late);
+
+    // Orders, one item each; Thursday's first order was late.
+    private static readonly Order[] Orders =
+    [
+        new("Mon", 80, false), new("Tue", 95, false), new("Thu", 70, true), new("Thu", 60, false), new("Fri", 90, false),
+    ];
+
+    private List<string> Labels(IRenderedComponent<RioChart<Stage>> cut) => [.. cut.FindAll(".rio-data-label").Select(t => t.TextContent)];
+
+    [Fact]
+    public void DataLabelValue_gives_each_item_its_own_text_with_placeholders()
+    {
+        var cut = Render<RioChart<Stage>>(@<RioChart TItem="Stage" Items="Shop" Width="900" Height="400" Culture="System.Globalization.CultureInfo.InvariantCulture">
+            <FunnelSeries Id="f" XValue="s => s.Name" YValue="s => s.Users" Format="#,0"
+                          DataLabelValue="@(s => s.Users >= s.Goal ? "{value} ✓" : null)" />
+        </RioChart>);
+
+        // Goal met: its own text; else the funnel's own label.
+        Assert.Equal(["15,000 ✓", "10,000 (66.7%)", "7,000 ✓", "4,000 (57.1%)"], Labels(cut));
+    }
+
+    [Fact]
+    public void Null_keeps_DataLabelFormat_and_an_empty_text_hides_the_label()
+    {
+        var cut = Render<RioChart<Stage>>(@<RioChart TItem="Stage" Items="Shop" Width="900" Height="400" Culture="System.Globalization.CultureInfo.InvariantCulture">
+            <FunnelSeries Id="f" XValue="s => s.Name" YValue="s => s.Users" Format="#,0" DataLabelFormat="{value} ({ofFirst})"
+                          DataLabelValue="@(s => s.Name == "Views" ? "" : null)" />
+        </RioChart>);
+
+        Assert.Equal(["15,000 (100%)", "7,000 (46.7%)", "4,000 (26.7%)"], Labels(cut));
+    }
+
+    [Fact]
+    public void Aggregated_points_take_their_first_items_text_and_it_runs_once_per_data_change()
+    {
+        var calls = 0;
+        Func<Order, string?> late = o =>
+        {
+            calls++;
+            return o.Late ? "{value} late" : null;
+        };
+        var cut = Render<RioChart<Order>>(@<RioChart TItem="Order" Items="Orders" Culture="System.Globalization.CultureInfo.InvariantCulture">
+            <BarSeries Id="o" XValue="o => o.Day" YValue="o => o.Amount" Aggregate="Aggregate.Sum" DataLabels="true" DataLabelValue="late" />
+        </RioChart>);
+
+        Assert.Equal(["80", "95", "130 late", "90"], cut.FindAll(".rio-data-labels text").Select(t => t.TextContent));
+        Assert.Equal(4, calls); // once per bar: a group's first item gives its text
+
+        cut.Render(); // the parent renders again: the same items
+        Assert.Equal(4, calls);
+    }
+}
